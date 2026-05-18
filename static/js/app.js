@@ -57,19 +57,41 @@ function createRecorder({ recordBtn, recordStatus, timerDisplay, onResult }) {
 
   recordBtn.addEventListener("click", async () => {
     if (!recording) {
-      // ── Start recording ──
+      // ── HTTPS check — Safari blocks getUserMedia on plain HTTP ──
+      if (location.protocol === "http:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        showError(recordBtn, "⚠️ Microphone requires HTTPS. Please open this app via https://");
+        return;
+      }
+
+      // ── MediaRecorder / getUserMedia availability check ──
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError(recordBtn, "⚠️ Your browser does not support microphone recording. Please use Chrome, Firefox, or Safari 14+.");
+        return;
+      }
+
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         chunks = [];
-        // Prefer webm/opus if available (best browser support)
-        const options = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-          ? { mimeType: "audio/webm;codecs=opus" }
-          : {};
+
+        // Pick the best supported MIME type.
+        // Safari supports audio/mp4; Chrome/Firefox support audio/webm.
+        const preferredTypes = [
+          "audio/webm;codecs=opus",
+          "audio/webm",
+          "audio/mp4",
+          "audio/ogg;codecs=opus",
+          "audio/ogg",
+        ];
+        const chosenMime = preferredTypes.find(t => MediaRecorder.isTypeSupported(t)) || "";
+        const options = chosenMime ? { mimeType: chosenMime } : {};
+
         mediaRecorder = new MediaRecorder(stream, options);
         mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
-          const blob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          // Use the actual mimeType the recorder chose — critical for Safari (mp4)
+          const mime = mediaRecorder.mimeType || chosenMime || "audio/webm";
+          const blob = new Blob(chunks, { type: mime });
           onResult(blob);
         };
         mediaRecorder.start(250); // collect data every 250ms
@@ -84,7 +106,14 @@ function createRecorder({ recordBtn, recordStatus, timerDisplay, onResult }) {
           if (seconds >= 90) stopRecording(); // auto-stop at 90s
         }, 1000);
       } catch (err) {
-        alert("Microphone permission is required. Please allow mic access and try again.");
+        // Show a human-readable message for common mic permission errors
+        let msg = "Microphone error: " + err.message;
+        if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+          msg = "⚠️ Microphone permission denied. Please allow mic access in your browser settings and try again.";
+        } else if (err.name === "NotFoundError") {
+          msg = "⚠️ No microphone found. Please connect a microphone and try again.";
+        }
+        showError(recordBtn, msg);
         console.error(err);
       }
     } else {
@@ -105,12 +134,28 @@ function createRecorder({ recordBtn, recordStatus, timerDisplay, onResult }) {
 
 // ── Upload audio blob → /api/transcribe ─────────────────────────────────
 async function transcribeAudio(blob) {
+  // Give the file the right extension so Whisper can detect the format.
+  // Safari records audio/mp4 → .mp4; Chrome records audio/webm → .webm.
+  const extMap = {
+    "audio/mp4":  "mp4",
+    "audio/webm": "webm",
+    "audio/ogg":  "ogg",
+    "audio/wav":  "wav",
+  };
+  const baseType = blob.type.split(";")[0]; // strip codec params
+  const ext = extMap[baseType] || "webm";
+  const filename = `recording.${ext}`;
+
   const formData = new FormData();
-  formData.append("audio", blob, "recording.webm");
+  formData.append("audio", blob, filename);
   const res = await fetch("/api/transcribe", { method: "POST", body: formData });
   if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Transcription failed");
+    let errMsg = "Transcription failed";
+    try {
+      const err = await res.json();
+      errMsg = err.error || errMsg;
+    } catch (_) {}
+    throw new Error(errMsg);
   }
   return (await res.json()).transcript;
 }
@@ -172,6 +217,19 @@ function renderBetterSentence(container, data) {
     <div class="better-original">"${escHtml(data.original)}"</div>
     <div class="better-improved">✅ "${escHtml(data.improved)}"</div>
     <div class="better-tip">💡 ${escHtml(data.tip)}</div>`;
+}
+
+// Show an error message below the record button instead of an alert popup.
+// Removes itself after 8 seconds.
+function showError(nearEl, message) {
+  const existing = nearEl.parentElement.querySelector(".inline-error");
+  if (existing) existing.remove();
+  const div = document.createElement("div");
+  div.className = "inline-error";
+  div.style.cssText = "color:#ef4444;background:rgba(239,68,68,0.1);border:1px solid #ef4444;border-radius:8px;padding:0.7rem 1rem;margin-top:1rem;font-size:0.88rem;line-height:1.5;";
+  div.textContent = message;
+  nearEl.parentElement.appendChild(div);
+  setTimeout(() => div.remove(), 8000);
 }
 
 // Minimal HTML escaping to prevent XSS from API responses
@@ -259,7 +317,7 @@ function getPreviousDay() {
         saveSession(fb.confidence_score, fb.grammar_mistakes);
         feedbackSec.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {
-        alert("Error: " + err.message);
+        showError(recordBtn, "❌ " + err.message);
         console.error(err);
       } finally {
         loader.classList.add("hidden");
@@ -350,7 +408,7 @@ function showPromptRecorder({ label, prompt }) {
         saveSession(fb.confidence_score, fb.grammar_mistakes);
         feedbackSec.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {
-        alert("Error: " + err.message);
+        showError(recordBtn, "❌ " + err.message);
         console.error(err);
       } finally {
         loader.classList.add("hidden");

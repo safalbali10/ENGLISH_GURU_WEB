@@ -222,10 +222,23 @@ def transcribe():
         return jsonify({"error": "Audio file is empty — recording may not have captured anything"}), 400
 
     try:
+        # Map MIME type → file extension so Whisper knows the format.
+        # Safari sends audio/mp4; Chrome sends audio/webm.
+        ext_map = {
+            "audio/mp4":  "mp4",
+            "audio/webm": "webm",
+            "audio/ogg":  "ogg",
+            "audio/wav":  "wav",
+            "audio/x-m4a": "m4a",
+        }
+        base_mime = mime.split(";")[0].strip()  # strip codec params
+        ext = ext_map.get(base_mime, "webm")
+        filename = f"recording.{ext}"
+
         # OpenAI SDK doesn't accept Flask's FileStorage directly — wrap as a
         # (filename, bytes, mimetype) tuple so the SDK can handle it correctly.
-        audio_tuple = ("recording.webm", audio_bytes, mime)
-        logging.info("transcribe: sending %d bytes to Whisper API", len(audio_bytes))
+        audio_tuple = (filename, audio_bytes, base_mime)
+        logging.info("transcribe: sending %d bytes to Whisper API as %s", len(audio_bytes), filename)
         response = get_openai().audio.transcriptions.create(
             model="whisper-1",
             file=audio_tuple,
