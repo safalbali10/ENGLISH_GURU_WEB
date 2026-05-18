@@ -235,13 +235,16 @@ function renderBetterSentence(container, data) {
 }
 
 function renderFeedback(prefix, fb) {
+  // Build element ID: with a prefix capitalise the base name ("prompt"+"ScoreNumber"),
+  // with no prefix use the base name as-is ("scoreNumber").
+  const id = name => prefix ? prefix + name[0].toUpperCase() + name.slice(1) : name;
   const score = fb.confidence_score;
-  document.getElementById(prefix + "ScoreNumber").textContent = score;
-  animateScoreRing(prefix + "ScoreRingFill", score);
-  renderGrammar(document.getElementById(prefix + "GrammarList"), fb.grammar_mistakes);
-  renderVocab(document.getElementById(prefix + "VocabList"), fb.vocabulary_suggestions);
-  renderBetterSentence(document.getElementById(prefix + "BetterSentence"), fb.better_sentence);
-  document.getElementById(prefix + "EncourageText").textContent = fb.encouragement;
+  document.getElementById(id("scoreNumber")).textContent = score;
+  animateScoreRing(id("scoreRingFill"), score);
+  renderGrammar(document.getElementById(id("grammarList")), fb.grammar_mistakes);
+  renderVocab(document.getElementById(id("vocabList")), fb.vocabulary_suggestions);
+  renderBetterSentence(document.getElementById(id("betterSentence")), fb.better_sentence);
+  document.getElementById(id("encourageText")).textContent = fb.encouragement;
 }
 
 // Save session data + update streak
@@ -301,7 +304,7 @@ function saveSession(score, grammarMistakes) {
       transcriptSec.classList.remove("hidden");
 
       const fb = await getFeedback(transcript);
-      renderFeedback("score", fb);
+      renderFeedback("", fb);
       feedbackSec.classList.remove("hidden");
       saveSession(fb.confidence_score, fb.grammar_mistakes);
       feedbackSec.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -324,11 +327,6 @@ function saveSession(score, grammarMistakes) {
     window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
   });
 })();
-
-// Normalise ID prefix — HTML uses "score" for practice, "promptScore" for prompts
-// but renderFeedback builds IDs like "scoreRingFill", "scoreGrammarList" etc.
-// For the practice section we call renderFeedback("score", fb)
-// For the prompts section we call renderFeedback("prompt", fb) — IDs must match.
 
 // =======================================================================
 // SECTION 2 — Daily Prompts
