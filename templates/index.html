@@ -3,128 +3,172 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>English Guru AI 🎤</title>
+  <title>English Guru AI — Your AI Speaking Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════════════════════ HEADER -->
+<!-- Toast notifications -->
+<div id="toastContainer" class="toast-container"></div>
+<!-- CSS Confetti -->
+<div id="confettiContainer" class="confetti-container"></div>
+
+<!-- ═══════════════════════════════════ HEADER -->
 <header>
   <div class="header-inner">
-    <div class="logo">🎓 English Guru <span class="ai-badge">AI</span></div>
-    <p class="tagline">Your personal English speaking coach — made for India</p>
+    <div class="header-top">
+      <div class="logo">🎓 English Guru <span class="ai-badge">AI</span></div>
+      <div class="header-actions">
+        <span class="india-badge">Made in India 🇮🇳</span>
+        <button class="settings-btn" title="Settings (coming soon)">⚙️</button>
+      </div>
+    </div>
+    <p class="tagline">Your personal AI English speaking coach</p>
+    <div class="stats-bar">
+      <div class="stat-pill">👥 10,000+ Learners</div>
+      <div class="stat-sep">·</div>
+      <div class="stat-pill">⭐ 4.8 Rating</div>
+      <div class="stat-sep">·</div>
+      <div class="stat-pill">🤖 AI Powered</div>
+    </div>
   </div>
 </header>
 
-<!-- ═══════════════════════════════════════════════════════ NAV TABS -->
-<nav class="tab-nav">
-  <button class="tab-btn active" data-tab="practice">🎤 Speaking Practice</button>
-  <button class="tab-btn" data-tab="prompts">📋 Daily Prompts</button>
-  <button class="tab-btn" data-tab="quiz">🧠 Quick Quiz</button>
-  <button class="tab-btn" data-tab="progress">📈 Progress</button>
+<!-- ═══════════════════════════════════ DESKTOP TABS -->
+<nav class="tab-nav" id="desktopNav">
+  <div class="tab-pills-container">
+    <button class="tab-btn active" data-tab="practice">🎤 Speaking</button>
+    <button class="tab-btn" data-tab="prompts">📋 Prompts</button>
+    <button class="tab-btn" data-tab="quiz">🧠 Quiz</button>
+    <button class="tab-btn" data-tab="progress">📈 Progress</button>
+  </div>
 </nav>
 
-<!-- ═══════════════════════════════════════════════════════ MAIN CONTENT -->
-<main>
+<!-- ═══════════════════════════════════ MAIN -->
+<main id="mainContent">
 
-  <!-- ─────────────────────────────────── SECTION 1: SPEAKING PRACTICE -->
+  <!-- ──────────────────── SECTION 1: Speaking Practice -->
   <section id="tab-practice" class="tab-content active">
     <div class="section-header">
       <h2>🎤 Speaking Practice</h2>
-      <p>Speak in English for 30–60 seconds. Get instant AI feedback!</p>
+      <p>Speak in English for 30–60 seconds and get instant AI feedback</p>
     </div>
 
     <div class="recorder-card">
-      <div class="mic-area">
+      <p class="state-label" id="stateLabel">Tap the mic to start recording</p>
+      <div class="mic-wrapper" id="micWrapper">
+        <div class="wave-ring"></div>
+        <div class="wave-ring"></div>
+        <div class="wave-ring"></div>
         <button id="recordBtn" class="record-btn">
           <span class="mic-icon">🎙️</span>
-          <span class="btn-label">Start Recording</span>
+          <span class="btn-label">Record</span>
         </button>
-        <div id="recordStatus" class="record-status hidden">
-          <div class="pulse-ring"></div>
-          <span id="timerDisplay">0:00</span>
-        </div>
       </div>
-      <div id="recordingTip" class="tip-text">
-        💡 Speak clearly for 30–60 seconds. Talk about anything — your day, a topic you like, a story!
+      <div id="timerDisplay" class="timer-display hidden">0:00</div>
+      <div class="upload-row">
+        <span class="upload-divider">— or —</span>
+        <label class="upload-btn-label" for="audioUploadPractice">
+          📂 Upload Audio
+          <input type="file" id="audioUploadPractice" accept="audio/*" hidden>
+        </label>
       </div>
     </div>
 
-    <!-- Transcript display -->
+    <div id="practiceLoader" class="ai-loader hidden">
+      <div class="ai-loader-dots"><span></span><span></span><span></span></div>
+      <p>✨ English Guru is analysing your speech…</p>
+    </div>
+
     <div id="transcriptSection" class="result-card hidden">
       <h3>📝 Your Transcript</h3>
       <div id="transcriptText" class="transcript-box"></div>
     </div>
 
-    <!-- Feedback display -->
     <div id="feedbackSection" class="hidden">
       <div class="feedback-grid">
 
-        <div class="feedback-card score-card">
-          <div class="score-circle">
-            <span id="scoreNumber">—</span>
-            <small>/10</small>
+        <div class="feedback-card score-ring-card">
+          <div class="ring-wrapper">
+            <svg class="score-svg" viewBox="0 0 120 120">
+              <circle class="ring-track" cx="60" cy="60" r="50"/>
+              <circle class="ring-fill" id="scoreRingFill" cx="60" cy="60" r="50"/>
+            </svg>
+            <div class="ring-label">
+              <span id="scoreNumber">—</span>
+              <small>/10</small>
+            </div>
           </div>
-          <p class="score-label">Confidence Score</p>
+          <p class="score-title">Confidence Score</p>
+          <button class="share-btn" id="shareScoreBtn">📤 Share Score</button>
         </div>
 
-        <div class="feedback-card" id="grammarCard">
-          <h3>✅ Grammar Feedback</h3>
-          <div id="grammarList"></div>
+        <div class="feedback-card">
+          <div class="card-header ch-green">✅ Grammar Feedback</div>
+          <div id="grammarList" class="card-body"></div>
         </div>
 
-        <div class="feedback-card" id="vocabCard">
-          <h3>💡 Vocabulary Tips</h3>
-          <div id="vocabList"></div>
+        <div class="feedback-card">
+          <div class="card-header ch-purple">💡 Vocabulary Tips</div>
+          <div id="vocabList" class="card-body"></div>
         </div>
 
-        <div class="feedback-card better-sentence-card">
-          <h3>🔁 Could Have Said Better</h3>
-          <div id="betterSentence"></div>
+        <div class="feedback-card span-full">
+          <div class="card-header ch-gold">🔁 Could Have Said Better</div>
+          <div id="betterSentence" class="card-body"></div>
         </div>
 
-        <div class="feedback-card encourage-card">
-          <h3>🌟 Guru Says</h3>
-          <p id="encourageText"></p>
+        <div class="feedback-card encourage-card span-full">
+          <div class="card-header ch-guru">🌟 Guru Says</div>
+          <div class="card-body"><p id="encourageText"></p></div>
         </div>
 
       </div>
     </div>
-
-    <div id="practiceLoader" class="loader-wrap hidden">
-      <div class="loader"></div>
-      <p>English Guru is analysing your speech…</p>
-    </div>
   </section>
 
-  <!-- ─────────────────────────────────── SECTION 2: DAILY PROMPTS -->
+  <!-- ──────────────────── SECTION 2: Daily Prompts -->
   <section id="tab-prompts" class="tab-content">
     <div class="section-header">
       <h2>📋 Daily Speaking Prompts</h2>
-      <p>Pick a scenario, read the prompt, then record your response.</p>
+      <p>Pick a real-life scenario and practise your English response</p>
     </div>
 
     <div id="promptsGrid" class="prompts-grid">
-      <div class="loader-wrap"><div class="loader"></div><p>Loading today's prompts…</p></div>
+      <!-- skeleton cards while loading -->
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
     </div>
 
-    <!-- Prompt recorder (shown when a prompt is selected) -->
     <div id="promptRecorderSection" class="hidden">
       <div class="selected-prompt-card">
         <h3 id="selectedScenarioLabel"></h3>
         <p id="selectedPromptText"></p>
       </div>
-      <div class="recorder-card">
-        <div class="mic-area">
+
+      <div class="recorder-card compact">
+        <p class="state-label" id="promptStateLabel">Tap to record your response</p>
+        <div class="mic-wrapper" id="promptMicWrapper">
+          <div class="wave-ring"></div>
+          <div class="wave-ring"></div>
+          <div class="wave-ring"></div>
           <button id="promptRecordBtn" class="record-btn">
             <span class="mic-icon">🎙️</span>
-            <span class="btn-label">Start Recording</span>
+            <span class="btn-label">Record</span>
           </button>
-          <div id="promptRecordStatus" class="record-status hidden">
-            <div class="pulse-ring"></div>
-            <span id="promptTimerDisplay">0:00</span>
-          </div>
         </div>
+        <div id="promptTimerDisplay" class="timer-display hidden">0:00</div>
+      </div>
+
+      <div id="promptLoader" class="ai-loader hidden">
+        <div class="ai-loader-dots"><span></span><span></span><span></span></div>
+        <p>✨ English Guru is analysing your speech…</p>
       </div>
 
       <div id="promptTranscriptSection" class="result-card hidden">
@@ -134,118 +178,164 @@
 
       <div id="promptFeedbackSection" class="hidden">
         <div class="feedback-grid">
-          <div class="feedback-card score-card">
-            <div class="score-circle"><span id="promptScoreNumber">—</span><small>/10</small></div>
-            <p class="score-label">Confidence Score</p>
+          <div class="feedback-card score-ring-card">
+            <div class="ring-wrapper">
+              <svg class="score-svg" viewBox="0 0 120 120">
+                <circle class="ring-track" cx="60" cy="60" r="50"/>
+                <circle class="ring-fill" id="promptScoreRingFill" cx="60" cy="60" r="50"/>
+              </svg>
+              <div class="ring-label">
+                <span id="promptScoreNumber">—</span>
+                <small>/10</small>
+              </div>
+            </div>
+            <p class="score-title">Confidence Score</p>
           </div>
-          <div class="feedback-card" id="promptGrammarCard">
-            <h3>✅ Grammar Feedback</h3>
-            <div id="promptGrammarList"></div>
+          <div class="feedback-card">
+            <div class="card-header ch-green">✅ Grammar Feedback</div>
+            <div id="promptGrammarList" class="card-body"></div>
           </div>
-          <div class="feedback-card" id="promptVocabCard">
-            <h3>💡 Vocabulary Tips</h3>
-            <div id="promptVocabList"></div>
+          <div class="feedback-card">
+            <div class="card-header ch-purple">💡 Vocabulary Tips</div>
+            <div id="promptVocabList" class="card-body"></div>
           </div>
-          <div class="feedback-card better-sentence-card">
-            <h3>🔁 Could Have Said Better</h3>
-            <div id="promptBetterSentence"></div>
+          <div class="feedback-card span-full">
+            <div class="card-header ch-gold">🔁 Could Have Said Better</div>
+            <div id="promptBetterSentence" class="card-body"></div>
           </div>
-          <div class="feedback-card encourage-card">
-            <h3>🌟 Guru Says</h3>
-            <p id="promptEncourageText"></p>
+          <div class="feedback-card encourage-card span-full">
+            <div class="card-header ch-guru">🌟 Guru Says</div>
+            <div class="card-body"><p id="promptEncourageText"></p></div>
           </div>
         </div>
-      </div>
-
-      <div id="promptLoader" class="loader-wrap hidden">
-        <div class="loader"></div>
-        <p>English Guru is analysing your speech…</p>
       </div>
     </div>
   </section>
 
-  <!-- ─────────────────────────────────── SECTION 3: QUIZ -->
+  <!-- ──────────────────── SECTION 3: Quiz -->
   <section id="tab-quiz" class="tab-content">
     <div class="section-header">
       <h2>🧠 Quick Quiz</h2>
-      <p>Test your knowledge of common English mistakes Indians make.</p>
+      <p>Spot common English mistakes that Indians often make</p>
     </div>
 
     <div id="quizContainer">
+
       <div id="quizStart" class="quiz-start-card">
-        <div class="quiz-start-icon">🧠</div>
+        <div class="quiz-big-icon">🧠</div>
         <h3>10 Questions Challenge</h3>
-        <p>Find out which common Indian English mistakes you still make!</p>
-        <button id="startQuizBtn" class="btn-primary">Start Quiz</button>
+        <p>Can you identify all common Indian English mistakes?</p>
+        <div class="quiz-meta-row">
+          <span class="quiz-meta-pill">⏱️ ~3 min</span>
+          <span class="quiz-meta-pill">📊 10 Questions</span>
+          <span class="quiz-meta-pill">🎯 All Levels</span>
+        </div>
+        <button id="startQuizBtn" class="btn-primary btn-lg">Start Quiz →</button>
       </div>
 
       <div id="quizActive" class="hidden">
-        <div class="quiz-progress-bar">
-          <div id="quizProgressFill" class="quiz-progress-fill"></div>
+        <div class="quiz-top-bar">
+          <div class="quiz-progress-wrap">
+            <div class="quiz-progress-bg">
+              <div id="quizProgressFill" class="quiz-progress-fill"></div>
+            </div>
+            <span class="quiz-qcount"><span id="quizCurrentNum">1</span>/<span id="quizTotalNum">10</span></span>
+          </div>
+          <div class="quiz-live-score">Score: <strong id="quizLiveScore">0</strong></div>
         </div>
-        <p class="quiz-counter"><span id="quizCurrentNum">1</span> / <span id="quizTotalNum">10</span></p>
-        <div class="quiz-card">
-          <p id="quizQuestion" class="quiz-question"></p>
+
+        <div class="quiz-card" id="quizCard">
+          <p id="quizQuestion" class="quiz-q"></p>
           <div id="quizOptions" class="quiz-options"></div>
           <div id="quizExplanation" class="quiz-explanation hidden"></div>
-          <button id="quizNextBtn" class="btn-primary hidden">Next →</button>
+          <button id="quizNextBtn" class="btn-primary hidden" style="margin-top:1rem">Next →</button>
         </div>
       </div>
 
       <div id="quizResult" class="hidden quiz-result-card">
-        <div class="result-icon">🏆</div>
+        <div class="result-emoji">🏆</div>
         <h3>Quiz Complete!</h3>
-        <p class="final-score"><span id="finalScore">0</span>/10</p>
-        <p id="resultMessage" class="result-message"></p>
-        <button id="retryQuizBtn" class="btn-primary">Try Again</button>
+        <div class="final-score-display">
+          <span id="finalScore">0</span><span class="final-denom">/10</span>
+        </div>
+        <p id="resultMessage" class="result-msg"></p>
+        <button id="retryQuizBtn" class="btn-primary btn-lg">🔄 Try Again</button>
       </div>
+
     </div>
   </section>
 
-  <!-- ─────────────────────────────────── SECTION 4: PROGRESS -->
+  <!-- ──────────────────── SECTION 4: Progress -->
   <section id="tab-progress" class="tab-content">
     <div class="section-header">
       <h2>📈 Your Progress</h2>
-      <p>Track your English speaking journey.</p>
+      <p>Track your English speaking improvement over time</p>
     </div>
 
-    <div class="progress-grid">
-      <div class="progress-card">
-        <div class="progress-stat" id="statSessionsToday">0</div>
-        <p>Sessions Today</p>
+    <div class="progress-stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon-wrap">🎯</div>
+        <div class="stat-num" id="statSessionsToday">0</div>
+        <div class="stat-lbl">Sessions Today</div>
       </div>
-      <div class="progress-card">
-        <div class="progress-stat" id="statAvgScore">—</div>
-        <p>Avg Confidence Score</p>
+      <div class="stat-card">
+        <div class="stat-icon-wrap">⭐</div>
+        <div class="stat-num" id="statAvgScore">—</div>
+        <div class="stat-lbl">Avg Score</div>
       </div>
-      <div class="progress-card">
-        <div class="progress-stat" id="statStreak">0 🔥</div>
-        <p>Day Streak</p>
+      <div class="stat-card">
+        <div class="stat-icon-wrap">🔥</div>
+        <div class="stat-num" id="statStreak">0</div>
+        <div class="stat-lbl">Day Streak</div>
       </div>
-      <div class="progress-card">
-        <div class="progress-stat" id="statTotalSessions">0</div>
-        <p>Total Sessions</p>
+      <div class="stat-card">
+        <div class="stat-icon-wrap">📚</div>
+        <div class="stat-num" id="statTotalSessions">0</div>
+        <div class="stat-lbl">Total Sessions</div>
       </div>
     </div>
 
-    <div class="mistakes-section">
+    <div class="progress-section-card">
+      <h3>📊 Score History</h3>
+      <div class="chart-wrap">
+        <canvas id="progressChart" height="200"></canvas>
+      </div>
+      <p id="chartEmptyMsg" class="empty-state hidden">Complete sessions to see your score chart</p>
+    </div>
+
+    <div class="progress-section-card">
+      <h3>🏅 Achievements</h3>
+      <div id="achievementBadges" class="badges-grid"></div>
+    </div>
+
+    <div class="progress-section-card">
       <h3>🔴 Common Mistakes</h3>
-      <div id="commonMistakesList" class="mistakes-list">
-        <p class="empty-state">No sessions yet — start practising to see your common mistakes!</p>
+      <div id="commonMistakesList">
+        <p class="empty-state">Start practising to see your common mistakes!</p>
       </div>
     </div>
 
-    <div class="scores-section">
-      <h3>📊 Recent Scores</h3>
-      <div id="recentScoresList" class="scores-list">
+    <div class="progress-section-card">
+      <h3>📋 Recent Sessions</h3>
+      <div id="recentScoresList">
         <p class="empty-state">No sessions yet.</p>
       </div>
     </div>
 
-    <button id="clearProgressBtn" class="btn-danger">🗑️ Clear All Progress</button>
+    <div style="text-align:center; margin-top:1rem">
+      <button id="clearProgressBtn" class="btn-danger">🗑️ Clear All Progress</button>
+    </div>
   </section>
 
 </main>
+
+<!-- ═══════════════════════════════════ MOBILE BOTTOM NAV -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="bnav-btn active" data-tab="practice"><span>🎤</span><span>Practice</span></button>
+  <button class="bnav-btn" data-tab="prompts"><span>📋</span><span>Prompts</span></button>
+  <button class="bnav-btn" data-tab="quiz"><span>🧠</span><span>Quiz</span></button>
+  <button class="bnav-btn" data-tab="progress"><span>📈</span><span>Progress</span></button>
+</nav>
 
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
