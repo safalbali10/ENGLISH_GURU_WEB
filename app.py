@@ -173,6 +173,17 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/debug")
+def debug():
+    """Shows whether required API keys are loaded (values are never exposed)."""
+    anthropic_key = os.getenv("ANTHROPIC_API_KEY")
+    openai_key    = os.getenv("OPENAI_API_KEY")
+    return jsonify({
+        "ANTHROPIC_API_KEY": "set" if anthropic_key else "MISSING",
+        "OPENAI_API_KEY":    "set" if openai_key    else "MISSING",
+    })
+
+
 @app.route("/api/transcribe", methods=["POST"])
 def transcribe():
     """
