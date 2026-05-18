@@ -5,12 +5,17 @@ Handles speech transcription (OpenAI Whisper) and feedback (Claude).
 
 import os
 import json
+import logging
 import random
+import traceback
 from datetime import datetime, date
 from flask import Flask, request, jsonify, render_template
 from dotenv import load_dotenv
 import anthropic
 from openai import OpenAI
+
+# Send logs to stdout so Railway captures them
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 load_dotenv()
 
@@ -191,22 +196,33 @@ def transcribe():
     and return the transcript text.
     """
     if "audio" not in request.files:
+        logging.warning("transcribe: no audio field in request.files")
         return jsonify({"error": "No audio file received"}), 400
 
     audio_file = request.files["audio"]
+    audio_bytes = audio_file.read()
+    mime = audio_file.mimetype or "audio/webm"
+    logging.info("transcribe: received audio — size=%d bytes, mimetype=%s", len(audio_bytes), mime)
+
+    if len(audio_bytes) == 0:
+        logging.error("transcribe: audio file is empty (0 bytes)")
+        return jsonify({"error": "Audio file is empty — recording may not have captured anything"}), 400
 
     try:
         # OpenAI SDK doesn't accept Flask's FileStorage directly — wrap as a
         # (filename, bytes, mimetype) tuple so the SDK can handle it correctly.
-        audio_tuple = ("recording.webm", audio_file.read(), audio_file.mimetype or "audio/webm")
+        audio_tuple = ("recording.webm", audio_bytes, mime)
+        logging.info("transcribe: sending %d bytes to Whisper API", len(audio_bytes))
         response = openai_client.audio.transcriptions.create(
             model="whisper-1",
             file=audio_tuple,
             language="en",
         )
+        logging.info("transcribe: Whisper returned transcript of %d chars", len(response.text))
         return jsonify({"transcript": response.text})
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        logging.error("transcribe: Whisper API error — %s\n%s", str(e), traceback.format_exc())
+        return jsonify({"error": str(e), "detail": traceback.format_exc()}), 500
 
 
 @app.route("/api/feedback", methods=["POST"])
@@ -256,6 +272,7 @@ Rules:
 - Keep all text concise and friendly.
 """
 
+    logging.info("feedback: sending transcript (%d chars) to Claude", len(transcript))
     try:
         message = claude_client.messages.create(
             model="claude-sonnet-4-6",
@@ -263,6 +280,7 @@ Rules:
             messages=[{"role": "user", "content": prompt}],
         )
         raw = message.content[0].text.strip()
+        logging.info("feedback: Claude responded (%d chars)", len(raw))
 
         # Strip markdown code fences if Claude wraps in them
         if raw.startswith("```"):
@@ -274,9 +292,11 @@ Rules:
         feedback_data = json.loads(raw)
         return jsonify(feedback_data)
     except json.JSONDecodeError:
+        logging.error("feedback: JSON parse failed — raw response: %s", raw)
         return jsonify({"error": "Claude returned unexpected format", "raw": raw}), 500
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        logging.error("feedback: Claude API error — %s\n%s", str(e), traceback.format_exc())
+        return jsonify({"error": str(e), "detail": traceback.format_exc()}), 500
 
 
 @app.route("/api/daily-prompts")
