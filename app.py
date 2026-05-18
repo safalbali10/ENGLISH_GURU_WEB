@@ -21,9 +21,22 @@ load_dotenv()
 
 app = Flask(__name__)
 
-# Initialise API clients
-claude_client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
-openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Clients are created on first use so a missing env var at import time
+# doesn't crash gunicorn before it can even bind the port.
+_claude_client = None
+_openai_client = None
+
+def get_claude():
+    global _claude_client
+    if _claude_client is None:
+        _claude_client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+    return _claude_client
+
+def get_openai():
+    global _openai_client
+    if _openai_client is None:
+        _openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+    return _openai_client
 
 # ---------------------------------------------------------------------------
 # Daily speaking prompts — 5 scenarios, refreshed by weekday so they rotate
@@ -213,7 +226,7 @@ def transcribe():
         # (filename, bytes, mimetype) tuple so the SDK can handle it correctly.
         audio_tuple = ("recording.webm", audio_bytes, mime)
         logging.info("transcribe: sending %d bytes to Whisper API", len(audio_bytes))
-        response = openai_client.audio.transcriptions.create(
+        response = get_openai().audio.transcriptions.create(
             model="whisper-1",
             file=audio_tuple,
             language="en",
@@ -274,7 +287,7 @@ Rules:
 
     logging.info("feedback: sending transcript (%d chars) to Claude", len(transcript))
     try:
-        message = claude_client.messages.create(
+        message = get_claude().messages.create(
             model="claude-sonnet-4-6",
             max_tokens=1024,
             messages=[{"role": "user", "content": prompt}],
