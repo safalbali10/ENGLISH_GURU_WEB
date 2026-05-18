@@ -4,6 +4,7 @@ Handles speech transcription (OpenAI Whisper) and feedback (Claude).
 """
 
 import os
+import sys
 import json
 import logging
 import random
@@ -14,8 +15,14 @@ from dotenv import load_dotenv
 import anthropic
 from openai import OpenAI
 
-# Send logs to stdout so Railway captures them
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+# Send logs to stdout so Railway captures them.
+# force=True re-configures if a handler was already attached.
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    stream=sys.stdout,
+    force=True,
+)
 
 load_dotenv()
 
@@ -208,27 +215,31 @@ def transcribe():
     Receive an audio blob from the browser, send it to OpenAI Whisper,
     and return the transcript text.
     """
-    if "audio" not in request.files:
-        logging.warning("transcribe: no audio field in request.files")
-        return jsonify({"error": "No audio file received"}), 400
-
-    audio_file = request.files["audio"]
-    audio_bytes = audio_file.read()
-    mime = audio_file.mimetype or "audio/webm"
-    logging.info("transcribe: received audio — size=%d bytes, mimetype=%s", len(audio_bytes), mime)
-
-    if len(audio_bytes) == 0:
-        logging.error("transcribe: audio file is empty (0 bytes)")
-        return jsonify({"error": "Audio file is empty — recording may not have captured anything"}), 400
-
+    # Outer try/except catches anything — even unexpected errors before the
+    # inner try — and guarantees a JSON response with the real error text.
     try:
+        if "audio" not in request.files:
+            logging.warning("transcribe: no audio field in request.files")
+            sys.stdout.flush()
+            return jsonify({"error": "No audio file received"}), 400
+
+        audio_file = request.files["audio"]
+        audio_bytes = audio_file.read()
+        mime = audio_file.mimetype or "audio/webm"
+        logging.info("transcribe: received audio — size=%d bytes, mimetype=%s", len(audio_bytes), mime)
+        sys.stdout.flush()
+
+        if len(audio_bytes) == 0:
+            print("ERROR transcribe: audio file is empty (0 bytes)", flush=True)
+            return jsonify({"error": "Audio file is empty — recording may not have captured anything"}), 400
+
         # Map MIME type → file extension so Whisper knows the format.
         # Safari sends audio/mp4; Chrome sends audio/webm.
         ext_map = {
-            "audio/mp4":  "mp4",
-            "audio/webm": "webm",
-            "audio/ogg":  "ogg",
-            "audio/wav":  "wav",
+            "audio/mp4":   "mp4",
+            "audio/webm":  "webm",
+            "audio/ogg":   "ogg",
+            "audio/wav":   "wav",
             "audio/x-m4a": "m4a",
         }
         base_mime = mime.split(";")[0].strip()  # strip codec params
@@ -239,16 +250,24 @@ def transcribe():
         # (filename, bytes, mimetype) tuple so the SDK can handle it correctly.
         audio_tuple = (filename, audio_bytes, base_mime)
         logging.info("transcribe: sending %d bytes to Whisper API as %s", len(audio_bytes), filename)
+        sys.stdout.flush()
+
         response = get_openai().audio.transcriptions.create(
             model="whisper-1",
             file=audio_tuple,
             language="en",
         )
         logging.info("transcribe: Whisper returned transcript of %d chars", len(response.text))
+        sys.stdout.flush()
         return jsonify({"transcript": response.text})
+
     except Exception as e:
-        logging.error("transcribe: Whisper API error — %s\n%s", str(e), traceback.format_exc())
-        return jsonify({"error": str(e), "detail": traceback.format_exc()}), 500
+        tb = traceback.format_exc()
+        # Print to both stdout and stderr so Railway captures it regardless
+        # of which stream gunicorn forwards.
+        print(f"ERROR transcribe: {e}\n{tb}", flush=True)
+        print(f"ERROR transcribe: {e}\n{tb}", file=sys.stderr, flush=True)
+        return jsonify({"error": str(e), "traceback": tb}), 500
 
 
 @app.route("/api/feedback", methods=["POST"])
