@@ -184,13 +184,13 @@ def transcribe():
 
     audio_file = request.files["audio"]
 
-    # Whisper needs a filename with an extension to detect the format
-    audio_file.filename = "recording.webm"
-
     try:
+        # OpenAI SDK doesn't accept Flask's FileStorage directly — wrap as a
+        # (filename, bytes, mimetype) tuple so the SDK can handle it correctly.
+        audio_tuple = ("recording.webm", audio_file.read(), audio_file.mimetype or "audio/webm")
         response = openai_client.audio.transcriptions.create(
             model="whisper-1",
-            file=audio_file,
+            file=audio_tuple,
             language="en",
         )
         return jsonify({"transcript": response.text})
