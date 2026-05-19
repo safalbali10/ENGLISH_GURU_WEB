@@ -193,6 +193,12 @@ QUIZ_QUESTIONS = [
 # ---------------------------------------------------------------------------
 
 @app.route("/")
+def landing():
+    """Serve the marketing landing page."""
+    return render_template("landing.html")
+
+
+@app.route("/app")
 def index():
     """Serve the main single-page app."""
     return render_template("index.html")

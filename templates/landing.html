@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Guru AI — Bolna Seekho, Confidence ke Saath</title>
+  <meta name="description" content="AI-powered English speaking coach made for Indians. Get instant Hinglish feedback on your grammar, vocabulary and confidence. Try free.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ 1. NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">🎓 English Guru <span class="ai-badge">AI</span></a>
+
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="/app" class="btn-nav-cta">Try Free →</a></li>
+      </ul>
+
+      <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="nav-mobile-menu" id="navMobileMenu">
+  <a href="#features">Features</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#faq">FAQ</a>
+  <a href="/app" class="btn-cta-full">Try Free Now →</a>
+</div>
+
+
+<!-- ═══════════════════════════════════════ 2. HERO -->
+<section class="hero" id="hero">
+  <div class="container">
+    <div class="hero-inner">
+
+      <!-- Left: copy -->
+      <div class="hero-copy">
+        <div class="hero-eyebrow reveal">🇮🇳 &nbsp;Made for Indian Learners</div>
+        <h1 class="hero-h1 reveal reveal-delay-1">
+          Bolna Seekho —<br>
+          <span class="accent">Confidence ke Saath</span>
+        </h1>
+        <p class="hero-sub reveal reveal-delay-2">
+          AI-powered English speaking coach made for Indians.
+          Get instant feedback in Hinglish — grammar, vocabulary, confidence score — sab kuch ek jagah.
+        </p>
+        <div class="hero-btns reveal reveal-delay-3">
+          <a href="/app" class="btn-primary-lg">🚀 Try Free Now</a>
+          <a href="#how-it-works" class="btn-ghost-lg">▶ How it Works</a>
+        </div>
+        <div class="hero-stats reveal reveal-delay-4">
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">10,000+</span>
+            <span class="hero-stat-lbl">Learners</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">4.8 ★</span>
+            <span class="hero-stat-lbl">Rating</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">₹0</span>
+            <span class="hero-stat-lbl">To Start</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">🇮🇳</span>
+            <span class="hero-stat-lbl">Made in India</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: animated mockup -->
+      <div class="hero-visual reveal reveal-delay-2">
+        <div class="mockup-badge mockup-badge-1">✅ Grammar checked!</div>
+        <div class="mockup-card">
+          <div class="mockup-header">
+            <div class="mockup-dot" style="background:#ef4444"></div>
+            <div class="mockup-dot" style="background:#fbbf24"></div>
+            <div class="mockup-dot" style="background:#10b981"></div>
+            <span class="mockup-title">English Guru AI — Speaking Practice</span>
+          </div>
+
+          <div class="mockup-rec-btn" style="display:block;width:70px;height:70px;margin:0 auto 1rem;border-radius:50%;position:relative;"></div>
+
+          <div class="mockup-transcript">
+            "I am having hunger so I went to restaurant and I was discussing about the menu..."
+          </div>
+
+          <div class="mockup-feedback-items">
+            <div class="mockup-fb-item red">
+              <span class="mockup-fb-icon">✏️</span>
+              <div class="mockup-fb-text">
+                <strong>"I am having hunger"</strong> → "I was hungry" — Hunger ek feeling hai, 'having' use nahi hota
+              </div>
+            </div>
+            <div class="mockup-fb-item green">
+              <span class="mockup-fb-icon">💡</span>
+              <div class="mockup-fb-text">
+                <strong>"discussing about"</strong> → "discussing" — 'About' redundant hai yahan
+              </div>
+            </div>
+            <div class="mockup-fb-item gold">
+              <span class="mockup-fb-icon">🌟</span>
+              <div class="mockup-fb-text">
+                Bahut badhiya! Aap clearly communicate kar rahe ho — confidence badh raha hai!
+              </div>
+            </div>
+          </div>
+
+          <div class="mockup-score-badge">
+            <span class="mockup-score-label">Confidence Score</span>
+            <span class="mockup-score-num">7 / 10</span>
+          </div>
+        </div>
+        <div class="mockup-badge mockup-badge-2">🔥 5 day streak!</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════ 3. SOCIAL PROOF -->
+<section class="social-proof">
+  <div class="container">
+    <p class="social-proof-label">Trusted by learners from</p>
+    <div class="logo-strip">
+      <span class="logo-item">TCS</span>
+      <span class="logo-item">INFOSYS</span>
+      <span class="logo-item">WIPRO</span>
+      <span class="logo-item">FLIPKART</span>
+      <span class="logo-item">BYJU'S</span>
+      <span class="logo-item">ZOMATO</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════ 4. FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="features-header">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Sab kuch ek jagah — <span style="color:var(--purple-lt)">sirf aapke liye</span></h2>
+      <p class="section-sub">Jo cheezein ek regular English class mein nahi milti — woh sab English Guru AI mein hain.</p>
+    </div>
+
+    <div class="features-grid">
+
+      <div class="feature-card reveal">
+        <span class="feature-icon">🎤</span>
+        <h3 class="feature-title">Speak & Get Feedback</h3>
+        <p class="feature-desc">Record karo, AI instantly bataye galtiyan. Koi judge nahi karega — sirf improve hogi aapki English.</p>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-1">
+        <span class="feature-icon">🧠</span>
+        <h3 class="feature-title">Learn From Mistakes</h3>
+        <p class="feature-desc">Common Indian English mistakes ka detailed analysis — "I am having hunger" type galtiyan ab nahi hogi.</p>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-2">
+        <span class="feature-icon">📋</span>
+        <h3 class="feature-title">Daily Practice Prompts</h3>
+        <p class="feature-desc">Roz naya scenario milega — job interview, ordering food, office meetings — real life ke liye ready hao.</p>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-3">
+        <span class="feature-icon">🇮🇳</span>
+        <h3 class="feature-title">Hinglish Explanations</h3>
+        <p class="feature-desc">Confusion nahi — sab kuch Hinglish mein samjhaya jaata hai. English + Hindi mix — bilkul natural.</p>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-4">
+        <span class="feature-icon">📈</span>
+        <h3 class="feature-title">Track Your Progress</h3>
+        <p class="feature-desc">Confidence score, daily streak, common mistakes — sab dekho ek jagah. Data se improve karo.</p>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-5">
+        <span class="feature-icon">💸</span>
+        <h3 class="feature-title">Affordable Pricing</h3>
+        <p class="feature-desc">Sirf ₹199/month — Netflix se bhi sasta. Free tier mein bhi roz 3 sessions milte hain.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════ 5. HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+  <div class="container">
+    <div class="how-header">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">3 simple steps — bas!</h2>
+      <p class="section-sub" style="margin:0 auto">Koi app download nahi, koi registration nahi. Seedha shuru karo.</p>
+    </div>
+
+    <div class="steps-grid">
+
+      <div class="step-card reveal">
+        <div class="step-num"><span class="step-icon-big">🎙️</span></div>
+        <h3 class="step-title">Click Record</h3>
+        <p class="step-desc">Mic press karke 30–60 second English mein kuch bhi bolo — apne baare mein, kaam ke baare mein, ya koi story.</p>
+      </div>
+
+      <div class="step-card reveal reveal-delay-2">
+        <div class="step-num"><span class="step-icon-big">🤖</span></div>
+        <h3 class="step-title">AI Listens</h3>
+        <p class="step-desc">Whisper AI tumhari speech transcribe karta hai — har word accurately, with full context.</p>
+      </div>
+
+      <div class="step-card reveal reveal-delay-4">
+        <div class="step-num"><span class="step-icon-big">✨</span></div>
+        <h3 class="step-title">Get Feedback</h3>
+        <p class="step-desc">Grammar, vocabulary, confidence score — sab Hinglish mein milega. Samjho, seekho, improve karo.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════ 6. COMPARISON -->
+<section class="comparison" id="comparison">
+  <div class="container">
+    <div class="comparison-header reveal">
+      <div class="section-label">Comparison</div>
+      <h2 class="section-title">English Guru AI vs Traditional Tuition</h2>
+      <p class="section-sub" style="margin:0 auto">Decide yourself — which makes more sense?</p>
+    </div>
+
+    <div class="reveal reveal-delay-1" style="overflow-x:auto;margin-top:2rem">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="col-us">🎓 English Guru AI</th>
+            <th class="col-them">👨‍🏫 Traditional Tuition</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>💰 Price</td>
+            <td class="col-us">₹199/month (or Free)</td>
+            <td class="col-them">₹2,000–5,000/month</td>
+          </tr>
+          <tr>
+            <td>⏰ Availability</td>
+            <td class="col-us">24/7 — anytime, anywhere</td>
+            <td class="col-them">Fixed hours only</td>
+          </tr>
+          <tr>
+            <td>📊 Personalised Feedback</td>
+            <td class="col-us">Instant, every session</td>
+            <td class="col-them">Maybe weekly</td>
+          </tr>
+          <tr>
+            <td>📚 Practice Topics</td>
+            <td class="col-us">Unlimited scenarios</td>
+            <td class="col-them">Limited by teacher</td>
+          </tr>
+          <tr>
+            <td>😌 Judgement-free</td>
+            <td class="col-us"><span class="tick">✅ Always</span></td>
+            <td class="col-them"><span class="cross">Sometimes</span></td>
+          </tr>
+          <tr>
+            <td>🇮🇳 Hinglish Explanations</td>
+            <td class="col-us"><span class="tick">✅ Built-in</span></td>
+            <td class="col-them"><span class="cross">Rare</span></td>
+          </tr>
+          <tr>
+            <td>📱 Mobile Friendly</td>
+            <td class="col-us"><span class="tick">✅ Any browser</span></td>
+            <td class="col-them"><span class="cross">Need to travel</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════ 7. TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="container">
+    <div class="testimonials-header">
+      <div class="section-label">Testimonials</div>
+      <h2 class="section-title">Learners ki real stories</h2>
+    </div>
+
+    <div class="testimonials-grid">
+
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">
+          Pehle mujhe interview mein English bolne se darr lagta tha. English Guru AI ke 30 din ke baad mujhe Bangalore ki ek MNC mein job mil gayi. Hinglish feedback bahut helpful thi!
+        </p>
+        <div class="testimonial-person">
+          <div class="testimonial-avatar">👨‍💻</div>
+          <div>
+            <div class="testimonial-name">Rahul Sharma</div>
+            <div class="testimonial-role">Software Engineer · Bangalore</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">
+          College mein presentations dene mein bahut hesitation hoti thi. 30 din mein meri English confidence improve hui itna ki ab main class mein sabse pehle haath uthati hoon!
+        </p>
+        <div class="testimonial-person">
+          <div class="testimonial-avatar">👩‍🎓</div>
+          <div>
+            <div class="testimonial-name">Priya Gupta</div>
+            <div class="testimonial-role">College Student · Delhi</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal reveal-delay-4">
+        <div class="testimonial-stars">★★★★☆</div>
+        <p class="testimonial-quote">
+          Teacher hone ke bawajood mujhe English mein baat karna awkward lagta tha. Hinglish mein feedback samajhna easy tha — ab main parents se English mein baat kar sakti hoon!
+        </p>
+        <div class="testimonial-person">
+          <div class="testimonial-avatar">👩‍🏫</div>
+          <div>
+            <div class="testimonial-name">Anita Mishra</div>
+            <div class="testimonial-role">School Teacher · Mumbai</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════ 8. PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="pricing-header reveal">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Seedha, simple pricing</h2>
+      <p class="section-sub" style="margin:0 auto">Paise nahi — try karo. Pasand aaye toh upgrade karo.</p>
+    </div>
+
+    <div class="pricing-grid reveal reveal-delay-1">
+
+      <!-- Free plan -->
+      <div class="pricing-card">
+        <p class="pricing-plan">Free Plan</p>
+        <div class="pricing-price"><sup>₹</sup>0<span class="period">/month</span></div>
+        <p class="pricing-tagline">Shuru karne ke liye bilkul free</p>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> 3 speaking sessions per day</li>
+          <li><span class="check">✓</span> Basic AI feedback</li>
+          <li><span class="check">✓</span> Daily prompts (5 scenarios)</li>
+          <li><span class="check">✓</span> Quick quiz access</li>
+          <li><span class="check">✓</span> Progress tracker</li>
+          <li style="opacity:0.4"><span>✗</span> Unlimited sessions</li>
+          <li style="opacity:0.4"><span>✗</span> Mock interview scenarios</li>
+        </ul>
+        <a href="/app" class="btn-pricing btn-pricing-outline">Try Free Now</a>
+      </div>
+
+      <!-- Pro plan -->
+      <div class="pricing-card featured">
+        <div class="popular-badge">⭐ Most Popular</div>
+        <p class="pricing-plan">Pro Plan</p>
+        <div class="pricing-price"><sup>₹</sup>199<span class="period">/month</span></div>
+        <p class="pricing-tagline">Serious learners ke liye</p>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Unlimited speaking sessions</li>
+          <li><span class="check">✓</span> Advanced AI feedback in Hinglish</li>
+          <li><span class="check">✓</span> All daily prompts unlocked</li>
+          <li><span class="check">✓</span> Progress tracking &amp; streaks</li>
+          <li><span class="check">✓</span> Mock interview scenarios <em style="font-size:0.75rem;color:var(--text-dim)">(coming soon)</em></li>
+          <li><span class="check">✓</span> Priority support</li>
+          <li><span class="check">✓</span> 7-day money-back guarantee</li>
+        </ul>
+        <a href="/app" class="btn-pricing btn-pricing-fill">Get Pro →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════ 9. FAQ -->
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="faq-header reveal">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title">Common questions</h2>
+    </div>
+
+    <div class="faq-list reveal reveal-delay-1">
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Kya yeh app sach mein free hai?
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Haan! Free tier mein roz 3 speaking sessions bilkul free milte hain — koi credit card nahi chahiye. Unlimited practice ke liye Pro plan ₹199/month mein available hai.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Mujhe ₹199/month kyon pay karna chahiye?
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Pro plan mein unlimited practice sessions milti hain — roz jitni chahiye utni. Plus advanced AI feedback, mock interview scenarios (coming soon), aur priority support. Ek private English tutor se 10x sasta hai.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Kya yeh app mobile pe chalti hai?
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Haan! Kisi bhi modern browser mein khol sakte ho — Chrome, Safari, Firefox. Phone pe bhi perfectly kaam karta hai. Safari mein mic ke liye HTTPS zarori hai jo Railway pe automatically milta hai.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Mera data safe hai?
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Bilkul. Hum sirf aapki speech transcript temporarily process karte hain AI feedback ke liye. Koi personal data store nahi hota. Progress data aapke browser ke localStorage mein safely stored rahta hai.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Refund milega agar pasand nahi aaya?
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Haan! 7 din ke andar full refund milega — koi sawaal nahi poochhe jaayenge. Contact: support@englishguruai.com</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Class 10 student bhi use kar sakta hai?
+          <span class="faq-chevron">▼</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Definitely! English Guru AI sabke liye hai — students, working professionals, teachers, homemakers — koi bhi jishe English speaking improve karni ho. Interface simple hai, Hinglish mein samjhaya jaata hai.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════ 10. FINAL CTA -->
+<section class="final-cta">
+  <div class="container">
+    <h2 class="final-cta-h2 reveal">Apni English Journey<br>Aaj Shuru Karo 🚀</h2>
+    <p class="final-cta-sub reveal reveal-delay-1">Join 10,000+ Indians who are speaking English with confidence.</p>
+    <a href="/app" class="btn-cta-xl reveal reveal-delay-2">Try Free Now — No Credit Card Required</a>
+    <p class="cta-footnote reveal reveal-delay-3">Free tier: 3 sessions/day. Upgrade anytime.</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════ 11. FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <div style="font-size:1.1rem;font-weight:800;">🎓 English Guru <span style="background:var(--gold);color:#000;font-size:0.55rem;font-weight:700;padding:2px 5px;border-radius:20px;vertical-align:super;letter-spacing:1px;">AI</span></div>
+        <p class="footer-brand-desc">AI-powered English speaking coach made for India. Bolna seekho — confidence ke saath.</p>
+      </div>
+      <div>
+        <p class="footer-col-title">Quick Links</p>
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="/app">Launch App</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Legal</p>
+        <ul class="footer-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">About</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 English Guru AI. Made with ❤️ in India 🇮🇳</span>
+      <span style="color:var(--text-dim);font-size:0.75rem;">Powered by OpenAI Whisper &amp; Claude AI</span>
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+</body>
+</html>
