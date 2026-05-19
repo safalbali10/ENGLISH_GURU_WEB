@@ -947,3 +947,226 @@ main {
   .stats-bar { gap: 0.3rem; }
   .stat-sep { display: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   TUTORIAL OVERLAY
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Help button ── */
+.help-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--purple-lt);
+  background: rgba(99,102,241,0.15);
+  color: var(--purple-lt);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  flex-shrink: 0;
+  font-family: inherit;
+}
+.help-btn:hover {
+  background: var(--purple);
+  color: #fff;
+  border-color: var(--purple);
+  transform: scale(1.1);
+}
+/* Pulse on first visit, removed once tutorial is seen */
+.help-btn.pulse {
+  animation: help-pulse 2s ease-in-out infinite;
+}
+@keyframes help-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,0.5); }
+  50%       { box-shadow: 0 0 0 6px rgba(99,102,241,0); }
+}
+
+/* ── Full-page overlay ── */
+.tut-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0,0,0,0.75);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.tut-overlay.tut-visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ── Spotlight cutout — punches a bright hole through the overlay ── */
+/* Achieved via clip-path + SVG approach: we use a pseudo that blocks
+   everything EXCEPT the highlight rect, rendered as a box-shadow hack */
+.tut-spotlight {
+  position: fixed;
+  z-index: 10001;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 4px rgba(99,102,241,0.8),
+    0 0 0 6px rgba(99,102,241,0.25),
+    0 0 30px 8px rgba(99,102,241,0.3);
+  pointer-events: none;
+  transition: top 0.35s cubic-bezier(0.4,0,0.2,1),
+              left 0.35s cubic-bezier(0.4,0,0.2,1),
+              width 0.35s cubic-bezier(0.4,0,0.2,1),
+              height 0.35s cubic-bezier(0.4,0,0.2,1),
+              opacity 0.25s ease;
+  opacity: 0;
+}
+.tut-spotlight.tut-visible { opacity: 1; }
+
+/* ── Tooltip card ── */
+.tut-tooltip {
+  position: fixed;
+  z-index: 10002;
+  background: #1a1f3a;
+  border: 1.5px solid rgba(99,102,241,0.6);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem 1rem;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.1);
+  pointer-events: all;
+  opacity: 0;
+  transform: scale(0.95) translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.tut-tooltip.tut-visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Arrow pointing from tooltip toward the spotlight */
+.tut-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #1a1f3a;
+  border: 1.5px solid rgba(99,102,241,0.6);
+  transform: rotate(45deg);
+}
+.tut-arrow-top    { top: -7px; left: 50%; margin-left: -6px; border-bottom: none; border-right: none; }
+.tut-arrow-bottom { bottom: -7px; left: 50%; margin-left: -6px; border-top: none; border-left: none; }
+.tut-arrow-left   { left: -7px; top: 50%; margin-top: -6px; border-right: none; border-bottom: none; }
+.tut-arrow-right  { right: -7px; top: 50%; margin-top: -6px; border-left: none; border-top: none; }
+
+/* Step counter */
+.tut-step-counter {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--purple-lt);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+/* Title + body */
+.tut-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-bottom: 0.35rem;
+  line-height: 1.35;
+}
+.tut-body {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  line-height: 1.65;
+  margin-bottom: 0.9rem;
+}
+
+/* Progress dots */
+.tut-dots {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  margin-bottom: 0.85rem;
+}
+.tut-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(99,102,241,0.25);
+  transition: background 0.2s, transform 0.2s;
+}
+.tut-dot.active {
+  background: var(--purple-lt);
+  transform: scale(1.3);
+}
+
+/* Button row */
+.tut-btns {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.tut-btn-next {
+  flex: 1;
+  background: linear-gradient(135deg, var(--purple), var(--purple-dk));
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+  min-height: 36px;
+}
+.tut-btn-next:hover  { opacity: 0.88; transform: translateY(-1px); }
+.tut-btn-next:active { transform: scale(0.97); }
+
+.tut-btn-back {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: var(--transition);
+  min-height: 36px;
+}
+.tut-btn-back:hover { color: var(--text); border-color: var(--border); }
+
+.tut-btn-skip {
+  background: transparent;
+  color: var(--text-dim);
+  border: none;
+  font-size: 0.78rem;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0.55rem 0.4rem;
+  white-space: nowrap;
+  transition: color 0.15s;
+  min-height: 36px;
+}
+.tut-btn-skip:hover { color: var(--text-muted); }
+
+/* Centered welcome/final modal (step 1 and step 7) */
+.tut-tooltip.tut-centered {
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) scale(0.95);
+  width: 340px;
+  text-align: center;
+}
+.tut-tooltip.tut-centered.tut-visible {
+  transform: translate(-50%, -50%) scale(1);
+}
+.tut-tooltip.tut-centered .tut-btns { justify-content: center; flex-wrap: wrap; }
+.tut-tooltip.tut-centered .tut-dots { justify-content: center; }
+
+@media (max-width: 400px) {
+  .tut-tooltip { width: calc(100vw - 20px); }
+  .tut-tooltip.tut-centered { width: calc(100vw - 20px); }
+}
